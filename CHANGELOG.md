@@ -9,6 +9,7 @@ What changed in each version of [nycschoolzones.com](https://nycschoolzones.com)
 ## Unreleased
 
 ### Fixed
+- The map and school pages now say the zones are from Oct 2026, when they were last taken from the DOE's Find a School map. They had said Nov 2026.
 - Middle school cards and pages now list each school's main program first, before its screened, dual language or other programs, as high school cards already did.
 - When you color the map by a rating, score or program, schools with nothing to show, like charter schools under Screened, now say "no data" in their tooltip, so their gray isn't mistaken for a color on the scale.
 
