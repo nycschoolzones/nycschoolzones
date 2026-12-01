@@ -20,6 +20,7 @@ Steps:
   4. Inline everything into the template and write index.html.
 """
 import collections
+import datetime
 import json
 import math
 import re
@@ -141,6 +142,23 @@ def drop_closed(z):
                 p["remarks"] = None
     for dbn in closed:
         z["schools"].pop(dbn, None)
+
+
+def zones_date():
+    """The month data/elem_zones.json was fetched: the newest of its dated copies in data/history/elem_zones/
+    (fetch_data.py files each fetch under its month) that matches it. Not the file's modification time, which a
+    fresh clone sets to the day of the clone."""
+    with open(os.path.join(DATA, "elem_zones.json"), "rb") as f:
+        current = f.read()
+    hist = os.path.join(DATA, "history", "elem_zones")
+    periods = sorted((n[:-5] for n in os.listdir(hist) if re.fullmatch(r"\d{4}-\d{2}\.json", n)), reverse=True) \
+        if os.path.isdir(hist) else []
+    for p in periods:
+        with open(os.path.join(hist, p + ".json"), "rb") as f:
+            if f.read() == current:
+                return datetime.date.fromisoformat(p + "-01")
+    sys.exit("zones: data/elem_zones.json matches no dated copy in data/history/elem_zones/, so the map can't say "
+             "when the zones were fetched. Refresh them with fetch_data.py, which writes both.")
 
 
 def apply_school_fixes(d):
@@ -953,6 +971,7 @@ def main(standalone_path=None, pages=None):
             for r in msdir:
                 r[5] = [p[:6] + [priority_steps(p[6] if len(p) > 6 else [], r[0])] + (p[7:10] + [None] * 3)[:3] + p[10:11]
                         for p in r[5]]  # p[10]: a priority the program's description states (fetch_data.py _stated_priority)
+                r[5].sort(key=lambda p: (p[1] in ("D75", "ASD"), p[0] != ""))  # main program first, special education last
             snaps = {}
             for name in ("nonzoned_snapshot.json", "ms_snapshot.json"):
                 if os.path.exists(os.path.join(DATA, name)):
@@ -1206,9 +1225,7 @@ def main(standalone_path=None, pages=None):
     with open(os.path.join(ROOT, "VERSION"), encoding="utf-8") as f:
         version = f.read().strip()
     template = template.replace("__VERSION__", version)
-    # zones date: when data/elem_zones.json was last refreshed
-    zdate = datetime.date.fromtimestamp(os.path.getmtime(os.path.join(DATA, "elem_zones.json")))
-    template = template.replace("__ZONES_DATE__", zdate.strftime("%b %Y"))
+    template = template.replace("__ZONES_DATE__", zones_date().strftime("%b %Y"))
     template = template.replace("__ES_ZONES__", str(len(d["features"])))
     # for "How middle school / kindergarten admissions work": districts with no zoned middle school, and the share
     # of zoned elementary schools that also made kindergarten offers to families from other districts last fall

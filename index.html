@@ -477,7 +477,7 @@ details.kind>summary{cursor:pointer}details.kind>p{margin:4px 0 2px}
       <input type="radio" name="level" id="lv-hs" value="hs"><label for="lv-hs">High <small>9–12</small></label>
     </div>
     <header>
-      <span class="badge" id="badge">Kindergarten zones · Nov 2026</span>
+      <span class="badge" id="badge">Kindergarten zones · Oct 2026</span>
       <h1>NYC School Zones</h1>
       <p class="apply-line" id="apply-line" hidden></p>
       <p class="browse">Browse schools <a href="districts/" id="dist-link">by district</a> · <a href="neighborhoods/">by neighborhood</a></p>
@@ -520,7 +520,7 @@ details.kind>summary{cursor:pointer}details.kind>p{margin:4px 0 2px}
       <p><button type="button" class="link-btn" id="about-open">About this map</button> · <button type="button" class="link-btn" id="terms-open">Terms &amp; privacy</button></p>
       <p><a href="https://github.com/nycschoolzones/nycschoolzones" target="_blank" rel="noopener">Source code</a> (MIT License)</p>
       <p class="theme-pick" role="group" aria-label="Color theme">Theme: <button type="button" class="link-btn" data-theme-pick="auto">Auto</button> · <button type="button" class="link-btn" data-theme-pick="light">Light</button> · <button type="button" class="link-btn" data-theme-pick="dark">Dark</button></p>
-      <p class="asof">Zones: NYC DOE Find a School, Nov 2026 · Test scores: DOE, spring 2026 · Ratings and programs: DOE 2024–25 School Quality Snapshot · Updated Nov 2026 · <a href="https://github.com/nycschoolzones/nycschoolzones/blob/main/CHANGELOG.md" target="_blank" rel="noopener">v1.85.0</a></p>
+      <p class="asof">Zones: NYC DOE Find a School, Oct 2026 · Test scores: DOE, spring 2026 · Ratings and programs: DOE 2024–25 School Quality Snapshot · Updated Dec 2026 · <a href="https://github.com/nycschoolzones/nycschoolzones/blob/main/CHANGELOG.md" target="_blank" rel="noopener">v1.85.0</a></p>
       <details><summary>Data sources</summary>
         <p>School zones from the DOE’s <a href="https://schoolsearch.schools.nyc/" target="_blank" rel="noopener">Find a School</a> map. Thanks to Jimmy Chion’s <a href="https://schoolzones.nyc/" target="_blank" rel="noopener">schoolzones.nyc</a> for pointing the way to the DOE’s current zone data. School names and addresses from the 2019–20 DOE location list. State test results from the DOE’s <a href="https://infohub.nyced.org/reports/academics/test-results" target="_blank" rel="noopener">spring 2026 school results</a>; charter schools’ from the Snapshot, as the DOE’s results leave them out. Ratings, programs and current school names from the DOE’s <a href="https://tools.nycenet.edu/snapshot/" target="_blank" rel="noopener">2024–25 School Quality Snapshot</a>. Students’ race, ethnicity and family income from the DOE’s 2025–26 Demographic Snapshot. Shared zones show the combined result of all their schools. Address lookup by NYC Planning’s GeoSearch. Park outlines from NYC Parks’ <a href="https://data.cityofnewyork.us/d/enfh-gkve" target="_blank" rel="noopener">Parks Properties</a> on NYC Open Data.</p>
       </details>
@@ -532,7 +532,7 @@ details.kind>summary{cursor:pointer}details.kind>p{margin:4px 0 2px}
   <h2 id="intro-h">Before you start</h2>
   <ul>
     <li>This is an independent map made by a NYC parent. It isn’t made by, affiliated with or endorsed by NYC Public Schools.</li>
-    <li>Zone lines come from the DOE’s Find a School map (Nov 2026). Test scores are from spring 2026 (charter schools: 2024–25). Ratings and programs come from the DOE’s 2024–25 School Quality Snapshot. Data can be out of date or have errors.</li>
+    <li>Zone lines come from the DOE’s Find a School map (Oct 2026). Test scores are from spring 2026 (charter schools: 2024–25). Ratings and programs come from the DOE’s 2024–25 School Quality Snapshot. Data can be out of date or have errors.</li>
     <li>Zones change from year to year, and blocks near a boundary are easy to misread on a map.</li>
     <li>Living in a zone gives your child priority at that school. <a href="https://www.schools.nyc.gov/enrollment/enroll-grade-by-grade/kindergarten" target="_blank" rel="noopener">Most zoned schools</a> make kindergarten offers to all students living in the zone who apply on time, but not every school can. Applications and offers go through <a href="https://www.myschools.nyc/" target="_blank" rel="noopener">MySchools</a>.</li>
   </ul>
@@ -756,10 +756,10 @@ const O=Object.assign({},HSD&&HSD.O||{});
 const Q=Object.assign({},HSD&&HSD.Q||{});
 let level='es',F=LV.es.F,T=LV.es.T;
 const LEVEL_TXT={
-  es:{sum:'How elementary school zones work',badge:'Kindergarten zones · Nov 2026',note:'<p>Families apply for kindergarten through <a href="https://www.myschools.nyc/" target="_blank" rel="noopener">MySchools</a>, ranking up to 12 programs, and get one offer.</p><p>Living in a school’s zone gives your child top priority there, and most zoned schools have room for every zoned family who applies on time. List your zoned school anywhere on your application.</p><p><button type="button" class="link-btn" data-open="es-guide">How kindergarten admissions work →</button></p>',h1:'NYC Elementary School Zones',sub:n=>n+' kindergarten zones from the NYC Department of Education.',grades:'3–5',avg:'Citywide, grades 3–5: ELA 47%, Math 60%',miss:'That point is outside every elementary zone. Check the coordinates, or it may be in a park or outside NYC.',noZone:'No zoned elementary school'},
-  hs:{sum:'How high school zones work',badge:'High school zones · Nov 2026',h1:'NYC Zoned High Schools',sub:n=>n+' high schools give priority to students who live in their zone.',grades:'9–12',avg:'',miss:'That point isn’t in a high school zone. Most of the city has no zoned high school; students apply citywide through MySchools.',noZone:'No zoned high school',
+  es:{sum:'How elementary school zones work',badge:'Kindergarten zones · Oct 2026',note:'<p>Families apply for kindergarten through <a href="https://www.myschools.nyc/" target="_blank" rel="noopener">MySchools</a>, ranking up to 12 programs, and get one offer.</p><p>Living in a school’s zone gives your child top priority there, and most zoned schools have room for every zoned family who applies on time. List your zoned school anywhere on your application.</p><p><button type="button" class="link-btn" data-open="es-guide">How kindergarten admissions work →</button></p>',h1:'NYC Elementary School Zones',sub:n=>n+' kindergarten zones from the NYC Department of Education.',grades:'3–5',avg:'Citywide, grades 3–5: ELA 47%, Math 60%',miss:'That point is outside every elementary zone. Check the coordinates, or it may be in a park or outside NYC.',noZone:'No zoned elementary school'},
+  hs:{sum:'How high school zones work',badge:'High school zones · Oct 2026',h1:'NYC Zoned High Schools',sub:n=>n+' high schools give priority to students who live in their zone.',grades:'9–12',avg:'',miss:'That point isn’t in a high school zone. Most of the city has no zoned high school; students apply citywide through MySchools.',noZone:'No zoned high school',
       note:'<p>Most of NYC has no zoned high school. Every 8th grader applies through <a href="https://www.myschools.nyc/" target="_blank" rel="noopener">MySchools</a>, ranking up to 12 programs, and gets one offer.</p><p>If you live in a high school zone, list the zoned program anywhere on your application: last year every zoned student who did got an offer.</p><p><button type="button" class="link-btn" data-open="hs-guide">How high school admissions work →</button></p>'},
-  ms:{sum:'How middle school zones work',badge:'Middle school zones · Nov 2026',sub:n=>'Zones for '+n+' middle schools, in the districts that have them.',note:'<p>20 of NYC’s 32 districts zone some or all of their middle schools. Every 5th grader applies through <a href="https://www.myschools.nyc/" target="_blank" rel="noopener">MySchools</a>, ranking up to 12 programs, and gets one offer.</p><p>If you live in a middle school zone, list the zoned school anywhere on your application: last year zoned students who did got an offer at almost every zoned school.</p><p><button type="button" class="link-btn" data-open="ms-guide">How middle school admissions work →</button></p>',h1:'NYC Middle School Zones',grades:'6–8',avg:'NYC middle schools average ELA 55%, Math 53%',miss:'That point isn’t in a zoned middle school area. It may be in a district without zoned middle schools, a park, or outside NYC.',noZone:'No zoned middle school'}};
+  ms:{sum:'How middle school zones work',badge:'Middle school zones · Oct 2026',sub:n=>'Zones for '+n+' middle schools, in the districts that have them.',note:'<p>20 of NYC’s 32 districts zone some or all of their middle schools. Every 5th grader applies through <a href="https://www.myschools.nyc/" target="_blank" rel="noopener">MySchools</a>, ranking up to 12 programs, and gets one offer.</p><p>If you live in a middle school zone, list the zoned school anywhere on your application: last year zoned students who did got an offer at almost every zoned school.</p><p><button type="button" class="link-btn" data-open="ms-guide">How middle school admissions work →</button></p>',h1:'NYC Middle School Zones',grades:'6–8',avg:'NYC middle schools average ELA 55%, Math 53%',miss:'That point isn’t in a zoned middle school area. It may be in a district without zoned middle schools, a park, or outside NYC.',noZone:'No zoned middle school'}};
 // the page opens on elementary: its note comes from here too, so the copy in the header can't go stale
 document.getElementById('lvl-sum').textContent=LEVEL_TXT.es.sum;document.getElementById('lvl-note').innerHTML=LEVEL_TXT.es.note;
 // application dates for the next round (settings.py APPLY_DATES): the line under the title follows today's date,
@@ -856,6 +856,8 @@ const pickNames=K=>{const n=kNames(K);return K.set.map(i=>n[i])};
 const isYes=()=>isProg(metric)||isPick()&&kindOf(metric).set.length===1;
 // a tooltip's value: as fmtVal, and with two or more AP courses or teams picked, which of them the school has and is
 // missing, each list up to PICK_KEY_NAMES (then "and N more"), on lines of their own
+// a school's value after its name in a map tooltip: " · 3.7"; " · no data" when the coloring has nothing for it (drawn gray)
+function tipPart(d,v){if(v==null)return metric==='none'?'':' · no data';return isYes()&&!v?'':' · '+(isYes()?progTxt(d):tipVal(d,v))}
 function tipVal(d,v){const t=fmtVal(v);if(!isPick()||!v)return t;const K=kindOf(metric);if(K.set.length<2)return t;const a=LV[K.lv][K.of][d]||[],n=kNames(K);
   const list=ix=>ix.slice(0,ix.length>PICK_KEY_NAMES?PICK_KEY_NAMES-1:ix.length).map(i=>esc(n[i])).join(', ')+(ix.length>PICK_KEY_NAMES?', and '+(ix.length-PICK_KEY_NAMES+1)+' more':'');
   const has=K.set.filter(i=>a.includes(i)),miss=K.set.filter(i=>!a.includes(i));
@@ -878,7 +880,7 @@ function dlColor(k){return k==='multi'?DL_MULTI:k==='Other'?DL_OTHER:(DL_LANGS.f
 const isProg=m=>m==='gt'||m==='dl',PROG_COL='#7a52b3';  // zones whose school has the program (G&T)
 // middle and high schools: how many of a school's programs are screened (admission by grades, sometimes an assessment):
 // 0 none, 1 some, 2 all; null when there's no program list. District 75 and autism programs don't count either way.
-const SCR_CODES=['S','SA','SL'],SCR_COL=['var(--off)','#e3c9a0','#8a5a2e'],SCR_LAB=['not screened','some screened','all screened'];
+const SCR_CODES=['S','SA','SL'],SCR_COL=['var(--off)','#f28e2b','#2c5aa0'],SCR_LAB=['not screened','some screened','all screened'];
 function scrCat(d){const P=((LV[level]&&LV[level].P||{})[d]||[]).filter(p=>p[1]!=='D75'&&p[1]!=='ASD');if(!P.length)return null;
   const n=P.filter(p=>SCR_CODES.includes(p[1])).length;return n?n===P.length?2:1:0}
 function zoneScr(dbns){const v=dbns.map(scrCat).filter(x=>x!=null);return v.length?Math.max(...v):null}
@@ -1134,7 +1136,7 @@ const NONRES=/park|cemeter|golf|airport|island|beach|zoo|garden|reservoir/i;
 function noZoneHere(p){return !p.dbns.length&&!NONRES.test(p.remarks||'')}
 function tipHtml(f){const p=f.properties;const dt=distTag(p);
   if(!p.dbns.length)return noZoneHere(p)?(dt?'<small class="tip-d">'+dt+'</small><br>':'')+(level==='hs'?'No zoned high school here<br><small>Students apply citywide through MySchools</small>':'No zoned school here<br><small>Students apply through MySchools</small>'):esc(p.remarks||LEVEL_TXT[level].noZone);
-  const val=d=>{const v=schoolVal(d);return v==null||isYes()&&!v?'':' · '+(isYes()?progTxt(d):tipVal(d,v))};
+  const val=d=>tipPart(d,schoolVal(d));
   return (dt?'<small class="tip-d">'+dt+'</small><br>':'')+p.dbns.map(d=>esc(short(d))+val(d)).join('<br>')}
 function psNum(f){const p=f.properties;return p.dbns.length?p.label||p.dbns[0].slice(3):''}
 // proficiency for a zone: pooled across its schools that have results
@@ -1279,7 +1281,7 @@ const zsGroup=L.layerGroup().addTo(map);
 function markersByZoom(){return map.getZoom()>=12}  // a function, so the zone style can call it before this line runs
 function labelsByZoom(){return map.getZoom()>=13}
 function zsOn(){return !!LAY.zs&&markersByZoom()}
-function zsTip(d){const v=schoolVal(d),val=v==null||isYes()&&!v?'':' · '+(isYes()?progTxt(d):tipVal(d,v));
+function zsTip(d){const val=tipPart(d,schoolVal(d));
   return '<small class="tip-d">District '+(+d.slice(0,2))+' · Zoned</small><br>'+esc(short(d))+val}
 function zsSelected(d){return selected&&selected.feature.properties.dbns.includes(d)}
 // a school without a zone (or a charter) in the same building as a zoned school: {dbn: its partner}, both ways.
@@ -1394,7 +1396,7 @@ function buildNZ(){nzGroup.clearLayers();document.getElementById('nz-key').hidde
       icon:L.divIcon({className:'',html:o.gt?gtStar(nzFill(o.d),nzSel===o.d):'<div class="'+(o.ch?'chm':'nzm')+(nzSel===o.d?' sel':'')+'" style="--c:'+nzFill(o.d)+'"></div>',iconSize:[sz,sz],iconAnchor:[sz/2-dx,sz/2-dy]})});
     m.bindTooltip(()=>nzTip(o),{direction:'top',offset:[0,-sz/2]});m.on('click',()=>selectNZ(o.d,true));m.addTo(nzGroup)})}
 function nzTip(o){const v=schoolVal(o.d),kind=o.ch?'Charter':o.hs?(o.gt?'Specialized':'High school'):o.ms?(o.gt?'Citywide':'No zone'):(o.gt?'Citywide G&T':'Non-zoned');
-  const val=v==null||isYes()&&!v?'':' · '+(isYes()?progTxt(o.d):tipVal(o.d,v));
+  const val=tipPart(o.d,v);
   return '<small class="tip-d">'+(o.hs&&!o.ch?esc(BORO[o.d[2]]||''):'District '+distOf(o.d))+' · '+kind+'</small><br>'+esc(o.n)+val}
 map.on('zoomend',buildNZ);buildNZ();
 function clearNZSel(){if(!nzSel)return;nzSel=null;buildNZ()}

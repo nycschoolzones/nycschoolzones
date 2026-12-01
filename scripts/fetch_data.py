@@ -1383,6 +1383,7 @@ def _myschools_ms(schools):
             bp = _stated_priority(q)
             progs.append([pname, MS_CODE.get(method, method), seats, apps, None if filled is None else int(filled),
                           1 if q.get("diversity_in_admission_1") else 0, _priority_groups(q), *_swd_demand(q)] + ([bp] if bp else []))
+        progs.sort(key=lambda p: (p[1] in ("D75", "ASD"), p[0] != ""))  # the main program first, as MySchools doesn't always list it so
         out.append([dbn, name, addr.upper(), lat, lon, progs, _ms_extras(x)])
     save("ms_directory.json", out)
     print(f"  middle school: {len(out)} schools, {sum(1 for r in out if any(p[6] for p in r[5]))} with priority groups")

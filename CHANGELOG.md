@@ -6,6 +6,16 @@ What changed in each version of [nycschoolzones.com](https://nycschoolzones.com)
 - **Minor** (1.1.0): a new feature, like admissions data in the zone card
 - **Patch** (1.0.1): fixes and wording changes
 
+## Unreleased
+
+### Changed
+- Coloring the map by Screened programs now uses orange for schools with some screened programs and blue for schools where all are screened, so neither looks like the gray of "no data".
+
+### Fixed
+- The map and school pages now say the zones are from Oct 2026, when they were last taken from the DOE's Find a School map. They had said Nov 2026.
+- Middle school cards and pages now list each school's main program first, before its screened, dual language or other programs, as high school cards already did.
+- When you color the map by a rating, score or program, schools with nothing to show, like charter schools under Screened, now say "no data" in their tooltip, so their gray isn't mistaken for a color on the scale.
+
 ## 1.85.0 (2026-11-26)
 
 ### Added

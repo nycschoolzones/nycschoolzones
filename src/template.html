@@ -821,6 +821,8 @@ const pickNames=K=>{const n=kNames(K);return K.set.map(i=>n[i])};
 const isYes=()=>isProg(metric)||isPick()&&kindOf(metric).set.length===1;
 // a tooltip's value: as fmtVal, and with two or more AP courses or teams picked, which of them the school has and is
 // missing, each list up to PICK_KEY_NAMES (then "and N more"), on lines of their own
+// a school's value after its name in a map tooltip: " · 3.7"; " · no data" when the coloring has nothing for it (drawn gray)
+function tipPart(d,v){if(v==null)return metric==='none'?'':' · no data';return isYes()&&!v?'':' · '+(isYes()?progTxt(d):tipVal(d,v))}
 function tipVal(d,v){const t=fmtVal(v);if(!isPick()||!v)return t;const K=kindOf(metric);if(K.set.length<2)return t;const a=LV[K.lv][K.of][d]||[],n=kNames(K);
   const list=ix=>ix.slice(0,ix.length>PICK_KEY_NAMES?PICK_KEY_NAMES-1:ix.length).map(i=>esc(n[i])).join(', ')+(ix.length>PICK_KEY_NAMES?', and '+(ix.length-PICK_KEY_NAMES+1)+' more':'');
   const has=K.set.filter(i=>a.includes(i)),miss=K.set.filter(i=>!a.includes(i));
@@ -843,7 +845,7 @@ function dlColor(k){return k==='multi'?DL_MULTI:k==='Other'?DL_OTHER:(DL_LANGS.f
 const isProg=m=>m==='gt'||m==='dl',PROG_COL='#7a52b3';  // zones whose school has the program (G&T)
 // middle and high schools: how many of a school's programs are screened (admission by grades, sometimes an assessment):
 // 0 none, 1 some, 2 all; null when there's no program list. District 75 and autism programs don't count either way.
-const SCR_CODES=['S','SA','SL'],SCR_COL=['var(--off)','#e3c9a0','#8a5a2e'],SCR_LAB=['not screened','some screened','all screened'];
+const SCR_CODES=['S','SA','SL'],SCR_COL=['var(--off)','#f28e2b','#2c5aa0'],SCR_LAB=['not screened','some screened','all screened'];
 function scrCat(d){const P=((LV[level]&&LV[level].P||{})[d]||[]).filter(p=>p[1]!=='D75'&&p[1]!=='ASD');if(!P.length)return null;
   const n=P.filter(p=>SCR_CODES.includes(p[1])).length;return n?n===P.length?2:1:0}
 function zoneScr(dbns){const v=dbns.map(scrCat).filter(x=>x!=null);return v.length?Math.max(...v):null}
@@ -1099,7 +1101,7 @@ const NONRES=/park|cemeter|golf|airport|island|beach|zoo|garden|reservoir/i;
 function noZoneHere(p){return !p.dbns.length&&!NONRES.test(p.remarks||'')}
 function tipHtml(f){const p=f.properties;const dt=distTag(p);
   if(!p.dbns.length)return noZoneHere(p)?(dt?'<small class="tip-d">'+dt+'</small><br>':'')+(level==='hs'?'No zoned high school here<br><small>Students apply citywide through MySchools</small>':'No zoned school here<br><small>Students apply through MySchools</small>'):esc(p.remarks||LEVEL_TXT[level].noZone);
-  const val=d=>{const v=schoolVal(d);return v==null||isYes()&&!v?'':' · '+(isYes()?progTxt(d):tipVal(d,v))};
+  const val=d=>tipPart(d,schoolVal(d));
   return (dt?'<small class="tip-d">'+dt+'</small><br>':'')+p.dbns.map(d=>esc(short(d))+val(d)).join('<br>')}
 function psNum(f){const p=f.properties;return p.dbns.length?p.label||p.dbns[0].slice(3):''}
 // proficiency for a zone: pooled across its schools that have results
@@ -1244,7 +1246,7 @@ const zsGroup=L.layerGroup().addTo(map);
 function markersByZoom(){return map.getZoom()>=12}  // a function, so the zone style can call it before this line runs
 function labelsByZoom(){return map.getZoom()>=13}
 function zsOn(){return !!LAY.zs&&markersByZoom()}
-function zsTip(d){const v=schoolVal(d),val=v==null||isYes()&&!v?'':' · '+(isYes()?progTxt(d):tipVal(d,v));
+function zsTip(d){const val=tipPart(d,schoolVal(d));
   return '<small class="tip-d">District '+(+d.slice(0,2))+' · Zoned</small><br>'+esc(short(d))+val}
 function zsSelected(d){return selected&&selected.feature.properties.dbns.includes(d)}
 // a school without a zone (or a charter) in the same building as a zoned school: {dbn: its partner}, both ways.
@@ -1359,7 +1361,7 @@ function buildNZ(){nzGroup.clearLayers();document.getElementById('nz-key').hidde
       icon:L.divIcon({className:'',html:o.gt?gtStar(nzFill(o.d),nzSel===o.d):'<div class="'+(o.ch?'chm':'nzm')+(nzSel===o.d?' sel':'')+'" style="--c:'+nzFill(o.d)+'"></div>',iconSize:[sz,sz],iconAnchor:[sz/2-dx,sz/2-dy]})});
     m.bindTooltip(()=>nzTip(o),{direction:'top',offset:[0,-sz/2]});m.on('click',()=>selectNZ(o.d,true));m.addTo(nzGroup)})}
 function nzTip(o){const v=schoolVal(o.d),kind=o.ch?'Charter':o.hs?(o.gt?'Specialized':'High school'):o.ms?(o.gt?'Citywide':'No zone'):(o.gt?'Citywide G&T':'Non-zoned');
-  const val=v==null||isYes()&&!v?'':' · '+(isYes()?progTxt(o.d):tipVal(o.d,v));
+  const val=tipPart(o.d,v);
   return '<small class="tip-d">'+(o.hs&&!o.ch?esc(BORO[o.d[2]]||''):'District '+distOf(o.d))+' · '+kind+'</small><br>'+esc(o.n)+val}
 map.on('zoomend',buildNZ);buildNZ();
 function clearNZSel(){if(!nzSel)return;nzSel=null;buildNZ()}
