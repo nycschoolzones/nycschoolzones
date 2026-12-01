@@ -880,7 +880,7 @@ function dlColor(k){return k==='multi'?DL_MULTI:k==='Other'?DL_OTHER:(DL_LANGS.f
 const isProg=m=>m==='gt'||m==='dl',PROG_COL='#7a52b3';  // zones whose school has the program (G&T)
 // middle and high schools: how many of a school's programs are screened (admission by grades, sometimes an assessment):
 // 0 none, 1 some, 2 all; null when there's no program list. District 75 and autism programs don't count either way.
-const SCR_CODES=['S','SA','SL'],SCR_COL=['var(--off)','#e3c9a0','#8a5a2e'],SCR_LAB=['not screened','some screened','all screened'];
+const SCR_CODES=['S','SA','SL'],SCR_COL=['var(--off)','#f28e2b','#2c5aa0'],SCR_LAB=['not screened','some screened','all screened'];
 function scrCat(d){const P=((LV[level]&&LV[level].P||{})[d]||[]).filter(p=>p[1]!=='D75'&&p[1]!=='ASD');if(!P.length)return null;
   const n=P.filter(p=>SCR_CODES.includes(p[1])).length;return n?n===P.length?2:1:0}
 function zoneScr(dbns){const v=dbns.map(scrCat).filter(x=>x!=null);return v.length?Math.max(...v):null}
