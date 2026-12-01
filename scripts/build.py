@@ -953,6 +953,7 @@ def main(standalone_path=None, pages=None):
             for r in msdir:
                 r[5] = [p[:6] + [priority_steps(p[6] if len(p) > 6 else [], r[0])] + (p[7:10] + [None] * 3)[:3] + p[10:11]
                         for p in r[5]]  # p[10]: a priority the program's description states (fetch_data.py _stated_priority)
+                r[5].sort(key=lambda p: (p[1] in ("D75", "ASD"), p[0] != ""))  # main program first, special education last
             snaps = {}
             for name in ("nonzoned_snapshot.json", "ms_snapshot.json"):
                 if os.path.exists(os.path.join(DATA, name)):
