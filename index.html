@@ -1134,7 +1134,9 @@ function fmtVal(v,short){if(v==null)return '–';if(isRate(metric))return metric
 function distTag(p){const d=p.dist&&String(p.dist).split(',').map(Number).filter(Boolean);return d&&d.length?'District '+d.join(' / '):''}
 const NONRES=/park|cemeter|golf|airport|island|beach|zoo|garden|reservoir/i;
 function noZoneHere(p){return !p.dbns.length&&!NONRES.test(p.remarks||'')}
-function tipHtml(f){const p=f.properties;const dt=distTag(p);
+// dk: the district under the pointer, for an area with no zoned school that the city's file gives no single district
+// (the high school map's citywide-choice pieces span several), as select() does on a click
+function tipHtml(f,dk){const p=f.properties;const dt=dk?'District '+dk:distTag(p);
   if(!p.dbns.length)return noZoneHere(p)?(dt?'<small class="tip-d">'+dt+'</small><br>':'')+(level==='hs'?'No zoned high school here<br><small>Students apply citywide through MySchools</small>':'No zoned school here<br><small>Students apply through MySchools</small>'):esc(p.remarks||LEVEL_TXT[level].noZone);
   const val=d=>tipPart(d,schoolVal(d));
   return (dt?'<small class="tip-d">'+dt+'</small><br>':'')+p.dbns.map(d=>esc(short(d))+val(d)).join('<br>')}
@@ -1192,7 +1194,9 @@ function buildStripes(){buildNoZone();stripeGroup.clearLayers();if(metric==='non
     g.eachLayer(x=>{if(x._path)x._path.setAttribute('fill','url(#'+id+')')})})}
 function makeLayer(){return L.geoJSON(F,{style:f=>style(f,false),onEachFeature:(f,l)=>{
   l.on('click',ev=>select(l,true,ev.latlng));
-  l.bindTooltip(()=>tipHtml(f),{sticky:true,direction:'top',offset:[0,-6]});
+  l.bindTooltip(()=>tipHtml(f,l._dk),{sticky:true,direction:'top',offset:[0,-6]});
+  const p=f.properties;if(noZoneHere(p)&&(!p.dist||/,/.test(String(p.dist))))  // only these pay for distAt, on hover
+    l.on('mouseover mousemove',ev=>{const k=distAt(ev.latlng);if(k!==l._dk){l._dk=k;l.setTooltipContent(tipHtml(f,k))}});
 }})}
 layer=makeLayer().addTo(map);layer.eachLayer(l=>byLayer.push(l));
 // zone boundaries: own pane above the streets, width scales with zoom
