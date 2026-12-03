@@ -372,11 +372,14 @@ def merge_split_zones(z):
     """Join the pieces the city's file lists as separate zones with the same school(s) and the same note (by
     note_key), so the map selects, outlines and labels the zone as one. The joined zone keeps a piece's note (the shortest
     wording), so "located in District 21" still shows. Pieces whose note says something of their own ("also receive priority
-    to PS 344", "Zoned by address: 41-04 10th Street ...") stay separate, since the card shows the note."""
+    to PS 344", "Zoned by address: 41-04 10th Street ...") stay separate, since the card shows the note. A district's
+    area with no zoned school is joined the same way."""
     groups = collections.defaultdict(list)
     for f in z["features"]:
         p = f["properties"]
-        if p["dbns"]:
+        # A district's "No zoned school" or "School Choice" area is one zone too, though the file can cut it in
+        # pieces (District 3's middle school area in two). Parks, cemeteries and islands stay apart.
+        if p["dbns"] or re.search(r"No zoned school|School Choice in District", p.get("remarks") or ""):
             groups[json.dumps({**p, "remarks": note_key(p.get("remarks"))}, sort_keys=True)].append(f)
     gone = set()
     for fs in groups.values():
@@ -385,8 +388,9 @@ def merge_split_zones(z):
         parts = [p for f in fs for p in polys(f["geometry"])]
         joined = dissolve(parts)
         if joined is None:
-            print(f"zones: {'/'.join(fs[0]['properties']['dbns'])} joined, but its pieces' shared edges stay drawn "
-                  "(dissolve() couldn't close the rings)")
+            p = fs[0]["properties"]
+            name = "/".join(p["dbns"]) or f"District {p['dist']}'s no-school area"
+            print(f"zones: {name} joined, but its pieces' shared edges stay drawn (dissolve() couldn't close the rings)")
         parts = joined or parts
         fs[0]["geometry"] = {"type": "Polygon", "coordinates": parts[0]} if len(parts) == 1 else \
             {"type": "MultiPolygon", "coordinates": parts}

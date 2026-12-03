@@ -6,6 +6,12 @@ What changed in each version of [nycschoolzones.com](https://nycschoolzones.com)
 - **Minor** (1.1.0): a new feature, like admissions data in the zone card
 - **Patch** (1.0.1): fixes and wording changes
 
+## Unreleased
+
+### Fixed
+- Areas with no zoned school now show as one zone per district instead of being cut in pieces: District 3's middle school area (the Upper West Side), Districts 12 and 15's, and District 1's elementary area now outline and select as a whole when you click any part.
+- On the high school map, hovering over an area with no zoned high school now names the district you're pointing at, as the middle and elementary maps do.
+
 ## 1.85.1 (2026-12-01)
 
 ### Changed
