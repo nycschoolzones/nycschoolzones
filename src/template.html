@@ -297,7 +297,6 @@ aside>*{flex-shrink:0}
 .intro .must a{color:inherit}
 .intro .tour{margin:0 0 14px}
 .intro .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.intro small{color:var(--muted)}
 .guide h3{font-family:var(--display);font-weight:700;font-size:1rem;margin:16px 0 4px}
 .guide p{margin:0 0 8px}
 .guide ul{margin:4px 0 8px}
@@ -496,12 +495,10 @@ details.kind>summary{cursor:pointer}details.kind>p{margin:4px 0 2px}
 <dialog class="intro" id="intro" aria-labelledby="intro-h">
   <h2 id="intro-h">Before you start</h2>
   <ul>
-    <li>This is an independent map made by a NYC parent. It isn’t made by, affiliated with or endorsed by NYC Public Schools.</li>
+    <li>This is a free, open-source community project to make NYC school data easier to use. It isn’t made by, affiliated with or endorsed by NYC Public Schools. Have feedback or want to help? Email <a href="mailto:info@nycschoolzones.com?subject=NYC%20School%20Zones%20feedback">info@nycschoolzones.com</a>.</li>
     <li>Zone lines come from the DOE’s Find a School map (__ZONES_DATE__). Test scores are from __TESTS__ (charter schools: __SNAPSHOT__). Ratings and programs come from the DOE’s __SNAPSHOT__ School Quality Snapshot. Data can be out of date or have errors.</li>
-    <li>Zones change from year to year, and blocks near a boundary are easy to misread on a map.</li>
-    <li>Living in a zone gives your child priority at that school. <a href="https://www.schools.nyc.gov/enrollment/enroll-grade-by-grade/kindergarten" target="_blank" rel="noopener">Most zoned schools</a> make kindergarten offers to all students living in the zone who apply on time, but not every school can. Applications and offers go through <a href="https://www.myschools.nyc/" target="_blank" rel="noopener">MySchools</a>.</li>
   </ul>
-  <p class="must">Always confirm your exact address on <a href="https://schoolsearch.schools.nyc/" target="_blank" rel="noopener">schoolsearch.schools.nyc</a> before applying.</p>
+  <p class="must">Zones can change each year, so always confirm your exact address on <a href="https://schoolsearch.schools.nyc/" target="_blank" rel="noopener">schoolsearch.schools.nyc</a> before applying.</p>
   <p class="tour">New here? <a href="https://www.youtube.com/shorts/qGtyM2U6Vtk" target="_blank" rel="noopener">Watch a quick tour</a> of the map on YouTube.</p>
   <details class="terms" id="intro-terms"><summary>Terms &amp; privacy</summary>
     <p><b>Use at your own risk.</b> This map is provided as is, for general information only. It isn’t official enrollment, legal or educational advice, and it may contain errors. Don’t rely on it alone for any decision.</p>
@@ -513,7 +510,7 @@ details.kind>summary{cursor:pointer}details.kind>p{margin:4px 0 2px}
       <li>Map tiles load from the City of New York, the map library from Cloudflare’s cdnjs and fonts from Google Fonts. Like any website, those servers see your IP address.</li>
     </ul>
   </details>
-  <div class="row"><small>Questions or corrections? <a href="mailto:info@nycschoolzones.com?subject=NYC%20School%20Zones%20feedback">info@nycschoolzones.com</a></small>
+  <div class="row"><span></span>
     <button type="button" id="intro-ok" autofocus>Got it</button></div>
 </dialog>
 <dialog class="intro guide" id="es-guide" aria-labelledby="esg-h">

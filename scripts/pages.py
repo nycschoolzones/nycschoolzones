@@ -239,7 +239,7 @@ THEME_FOOT = ('<p class="theme-pick" role="group" aria-label="Color theme">Theme
               "else r.dataset.theme=t;try{t==='auto'?localStorage.removeItem('nsz-theme-v1'):localStorage.setItem('nsz-theme-v1',t)}"
               "catch(e){}sync()}));sync()})()</script>")
 # the same points in short, at the foot of every page
-DISCLAIMER = ('<p class="disc">NYC School Zones is an independent site made by a NYC parent. It isn’t made by, affiliated '
+DISCLAIMER = ('<p class="disc">NYC School Zones is a community project. It isn’t made by, affiliated '
               'with or endorsed by NYC Public Schools. Data can be out of date or have errors, and zones change from year to '
               'year: always confirm your exact address on <a href="https://schoolsearch.schools.nyc/" target="_blank" '
               'rel="noopener">schoolsearch.schools.nyc</a> before applying. <button type="button" class="link-btn" data-intro>'
