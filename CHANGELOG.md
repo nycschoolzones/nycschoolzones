@@ -6,7 +6,7 @@ What changed in each version of [nycschoolzones.com](https://nycschoolzones.com)
 - **Minor** (1.1.0): a new feature, like admissions data in the zone card
 - **Patch** (1.0.1): fixes and wording changes
 
-## Unreleased
+## 1.85.3 (2026-12-09)
 
 ### Changed
 - The "Before you start" notice is shorter: it now introduces the site as a free, open-source community project with an email for feedback or to help, and drops the kindergarten zoning note (the "How kindergarten admissions work" guide covers it).
