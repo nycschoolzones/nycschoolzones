@@ -279,6 +279,25 @@ def ext(href, text):
     return f'<a href="{e(href)}" target="_blank" rel="noopener">{e(text)} ↗</a>'
 
 
+def gs_query(n):
+    """GreatSchools' search for a school, as the map card's (src/template.html gsQuery): keep the two in step."""
+    s = re.sub(r"\s+\S+$", "", n) if len(n) >= 50 else n
+    s = re.sub(r"\s*\(.*$", "", s).replace(".", "")
+    s = re.sub(r"\s+", " ", re.sub(r"[,/]|\s-\s", " ", s)).strip()
+    m = re.match(r"(PS|IS|JHS|MS)\s+(?:[IM]S\s+)?[MKQXR]?0*(\d+)[MKQXR]?\b", s, re.I)
+    if m:
+        return f"{m[1].upper()} {m[2]}"
+    return re.sub(r"\bCharter School\b", "Charter", s, count=1, flags=re.I)
+
+
+def review_links(dbn, name, boro, ch):
+    """InsideSchools (no charter pages), GreatSchools and Niche, as the map card's (src/template.html reviewLinks)."""
+    from urllib.parse import quote
+    return ("" if ch else ext(f"https://insideschools.org/school/{dbn}", "InsideSchools")) \
+        + ext(f"https://www.greatschools.org/search/search.page?state=NY&q={quote(gs_query(name))}", "GreatSchools") \
+        + ext(f"https://www.google.com/search?q={quote(f'site:niche.com {name} {boro} NY')}", "Niche")
+
+
 def more(*links):
     links = [l for l in links if l]
     return f'<p class="more">{" ".join(links)}</p>' if links else ""
@@ -1326,7 +1345,7 @@ def page_html(d, dbn, streets, site_url, goat, nbi=None):
         """"Open on the map" and the quick links for one level: in each tab, so the map and MySchools open at its grades."""
         return (f'<div class="actions"><a class="go" href="{e(map_url)}">Open on the map <span aria-hidden="true">→</span></a>\n'
                 f'<nav class="quick" aria-label="Links for this school">{ext(CH_APPLY, "How to apply") if ch else ext(ms_url, "MySchools: apply & see your chances")}'
-                f'{ext(f"https://www.schools.nyc.gov/schools/{dbn[2:]}", "School website")}{"" if ch else ext(f"https://insideschools.org/school/{dbn}", "InsideSchools")}'
+                f'{ext(f"https://www.schools.nyc.gov/schools/{dbn[2:]}", "School website")}{review_links(dbn, name, boro, ch)}'
                 f'{ext(f"https://www.google.com/maps/dir/?api=1&destination={addr_q}", "Directions")}</nav></div>')
     actions_html = actions(map_url, ms_url)
     if len(parts) > 1:
