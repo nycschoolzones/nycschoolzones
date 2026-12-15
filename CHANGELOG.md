@@ -9,7 +9,7 @@ What changed in each version of [nycschoolzones.com](https://nycschoolzones.com)
 ## Unreleased
 
 ### Added
-- School cards and school pages now link to reviews and ratings on GreatSchools and Niche, charter schools included, and the map's school cards now link to InsideSchools too (district schools; it doesn't cover charters). The GreatSchools link opens its search for the school, and the Niche link opens a web search of Niche for it, so you may need to pick the school from a short list.
+- School cards and school pages now link to reviews and ratings on GreatSchools and Niche, charter schools included, and the map's school cards now link to InsideSchools too (district schools; it doesn't cover charters). The GreatSchools link opens its search for the school, and the Niche link opens Niche's search for it, so you may need to pick the school from a short list.
 
 ## 1.85.3 (2026-12-09)
 

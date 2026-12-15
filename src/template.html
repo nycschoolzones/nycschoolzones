@@ -1665,15 +1665,17 @@ function snapLink(d){const r=R[d];if(!r||r.slice(2,5).every(x=>x==null))return '
 // reviews on other sites. InsideSchools is keyed by DBN but has no charter pages. GreatSchools' search wants every
 // word to match its own spelling of the name, so it gets a short query: "PS 92" for a numbered school (a short list
 // across the city), else the name without punctuation, "Charter School" shortened to "Charter" (theirs
-// often adds "School-") and without a last word the DOE's 50-character names cut short. Niche blocks scripted visits,
-// so it's a web search of niche.com. scripts/pages.py review_links() builds the same links: keep the two in step
+// often adds "School-") and without a last word the DOE's 50-character names cut short. Niche (which blocks scripted
+// visits, so untested here) gets its own site search with the name, its zeros and any cut-off last word dropped.
+// scripts/pages.py review_links() builds the same links: keep the two in step
 function gsQuery(n){let s=(n.length>=50?n.replace(/\s+\S+$/,''):n).replace(/\s*\(.*$/,'').replace(/\./g,'').replace(/[,\/]|\s-\s/g,' ').replace(/\s+/g,' ').trim();
   const m=s.match(/^(PS|IS|JHS|MS)\s+(?:[IM]S\s+)?[MKQXR]?0*(\d+)[MKQXR]?\b/i);if(m)return m[1].toUpperCase()+' '+m[2];
   return s.replace(/\bCharter School\b/i,'Charter')}
-function reviewLinks(d,ch){const n=short(d),b=BORO[d[2]]||'',x='" target="_blank" rel="noopener">';
+function nicheQuery(n){return (n.length>=50?n.replace(/\s+\S+$/,''):n).replace(/\s*\(.*$/,'').replace(/\b0+(\d)/g,'$1').trim()}
+function reviewLinks(d,ch){const n=short(d),x='" target="_blank" rel="noopener">';
   return (ch?'':'<a href="https://insideschools.org/school/'+esc(d)+x+'InsideSchools ↗</a>')+
     '<a href="https://www.greatschools.org/search/search.page?state=NY&amp;q='+encodeURIComponent(gsQuery(n))+x+'GreatSchools ↗</a>'+
-    '<a href="https://www.google.com/search?q='+encodeURIComponent('site:niche.com '+n+' '+b+' NY')+x+'Niche ↗</a>'}
+    '<a href="https://www.niche.com/site-search/?ref=k12&amp;q='+encodeURIComponent(nicheQuery(n))+x+'Niche ↗</a>'}
 // a big no-zone area (most of the city in the high school view) spans many districts: a click there selects
 // just the district under the click, outlined, instead of the whole area
 function distAt(ll){const x=ll.lng,y=ll.lat;for(const [k,v] of Object.entries(DIST)){let inside=false;
