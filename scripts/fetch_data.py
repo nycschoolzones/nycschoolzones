@@ -1197,7 +1197,9 @@ def _priority_groups(q):
 def _myschools_k(schools):
     """nonzoned_k.json and citywide_gt_k.json rows:
     [dbn, name, address, lat, lon, priority districts, district residents only (1/0),
-     programs [[code, dual language (1/0), seats, applicants, all seats filled (1/0/None)]]];
+     programs [[code, dual language (1/0), seats, applicants, all seats filled (1/0/None)]]],
+    and citywide_gt_k.json rows add the school's Diversity in Admissions sentence ("" if none), which can name
+    priority areas the district list misses (Anderson's: District 6 south of 178th Street, for 30% of seats);
     k_priority.json: {dbn: priority groups of the school's kindergarten program}, every school that lists them"""
     import re
     nz, gt, kp = [], [], {}
@@ -1232,7 +1234,10 @@ def _myschools_k(schools):
         if not progs:
             continue  # no kindergarten program but district G&T (a separate application), or none at all
         row = [dbn, _strip_dbn(x["name"]), addr.upper(), lat, lon, pd, only, progs]
-        (gt if "Citywide School" in kind else nz).append(row)
+        if "Citywide School" in kind:
+            gt.append(row + [(x.get("diversity_in_admissions") or "").strip()])
+        else:
+            nz.append(row)
     save("nonzoned_k.json", nz)
     save("citywide_gt_k.json", gt)
     save("k_priority.json", kp)

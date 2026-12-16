@@ -1147,7 +1147,8 @@ def page_html(d, dbn, streets, site_url, goat, nbi=None):
                 why = ("Open to students from anywhere in NYC." if gt else "There’s no zone.") + \
                     (listed or (" Most programs give priority to students who live or go to school in District " + str(dist) + "." if not gt else ""))
             else:
-                why = "Open to children found eligible for Gifted & Talented, from anywhere in NYC." if gt else \
+                why = ("Open to children found eligible for Gifted & Talented, from anywhere in NYC."
+                       + (" " + nz[9] if nz and len(nz) > 9 and nz[9] else "")) if gt else \
                     f"There’s no zone. Priority goes to District {dist} residents."
             head = "How to get in" if gt else "No zone"
             zone_html = (f'<section class="card split"><div>{svg}</div><div><h2>{head}</h2><p>{e(why)}</p>'
