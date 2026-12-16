@@ -988,10 +988,11 @@ function admRow(lab,a,o,cls){const t=v=>v==null?'—':typeof v==='number'?v.toLo
     an=cnum(a),on=offNum(a,o),pc=a===0||o==null||o===0||o==='most'?'':o==='all'?'all':an==null||on==null||(typeof a==='string'&&a[0]==='<')?'':on>=an?'all':(capx(a)||capx(o)?'~':'')+Math.round(100*on/an)+'%';
   return '<tr'+(cls?' class="'+cls+'"':'')+'><th>'+lab+'</th><td>'+off+'</td><td>'+(a===0?'0':t(a))+'</td><td>'+pc+'</td></tr>'}
 // one program's table: all students, then the groups in order (lunch-eligible splits as sub-rows)
-function admTable(d,lv,steps,all,who){const n=steps.length,only=n===1&&steps[0][0]==='N';
+// noTot: leave out the "All" row (kindergarten, under the Local Law 72 table of the same round)
+function admTable(d,lv,steps,all,who,noTot){const n=steps.length,only=n===1&&steps[0][0]==='N';
   const tot=steps.map(stepTotals),sumO=tot.some(t=>t[0]!==0)?sumOffers(tot):null,
     sumA=all!=null?all:tot.some(t=>cnum(t[0])==null)?null:approx(tot.reduce((x,t)=>x+cnum(t[0]),0));
-  let rows=admRow('All '+who,sumA,sumO,'all');
+  let rows=noTot?'':admRow('All '+who,sumA,sumO,'all');
   if(!only)steps.forEach((s,i)=>{const t=tot[i];rows+=admRow('<i class="gn">'+(i+1)+'</i>'+esc(prioName(d,lv,s[0],i)),t[0],t[1]);
     if(s.length>1&&s[1]===null)rows+='<tr class="sub"><td colspan="4">'+esc(s[2])+'</td></tr>';
     if(Array.isArray(s[1]))s.slice(1).forEach(p=>{rows+=admRow(p[0]==='f'?'lunch-eligible':p[0]==='a'?'others':esc(p[0]),p[1],p.length>2?p[2]:null,'sub')})});
@@ -1049,9 +1050,9 @@ function admHtml(d,lv,noHead){lv=lv||'es';const src=lv==='es'?KA:(LV[lv]&&LV[lv]
   return '<div class="adm">'+h+'<details class="adm-about"><summary>About this data</summary><p>'+about+'</p></details></div>'}
 // the MySchools tables with their "About this data". The Local Law 72 numbers stay out: they're a year older than
 // MySchools', so they show only where MySchools has nothing for that grade.
-function msAdmHtml(d,lv,body,who){const lunch=lv==='es'?hasLunch(KP[d]):msProgs(d,lv).some(p=>hasLunch(p[6]));
+function msAdmHtml(d,lv,body,who,noTot){const lunch=lv==='es'?hasLunch(KP[d]):msProgs(d,lv).some(p=>hasLunch(p[6]));
   return '<div class="adm">'+body+'<details class="adm-about"><summary>About this data</summary><p>Each priority group gets offers before the next. '+
-  'From MySchools, fall 2026: general education seats, and every '+(who==='families'?'family':'student')+' who listed the program anywhere on their application. MySchools rounds group counts (“~” about, “&lt;10” fewer than 10), so the “All '+who+'” offers add up the groups.'+
+  'From MySchools, fall 2026: general education seats, and every '+(who==='families'?'family':'student')+' who listed the program anywhere on their application. MySchools rounds group counts (“~” about, “&lt;10” fewer than 10)'+(noTot?'.':', so the “All '+who+'” offers add up the groups.')+
   (lv==='es'?'':' Offers can top seats: the DOE offers more places than a program has, because some students who get an offer go elsewhere, like '+(lv==='hs'?'a specialized high school, ':'')+'a charter or a private school.')+'</p>'+
   (lunch?'<p>Lunch-eligible: students who qualify for free or reduced-price lunch (at some schools, also those in temporary housing or learning English). Programs with a diversity set-aside give them priority for a share of seats. For some of these programs MySchools says only whether all, some or none got offers, without counts (“—”).</p>':'')+
   '</details></div>'}
@@ -1648,11 +1649,14 @@ function esAdmHtml(d){const pk=PK[d],ka=KA[d],ky=ka&&Object.keys(ka).sort().pop(
   const noLine=no.length?'No '+no.join(' or ')+' at this school.':'';
   const noMore=no.length?'<div class="adm"><p class="adm-note">'+noLine+' Many seats are at nearby early childhood centers; <a href="https://www.myschools.nyc/en/" target="_blank" rel="noopener">MySchools</a> lists every program.</p></div>':'';
   const parts=[];
-  // kindergarten: MySchools' groups once they're posted (December), else the Local Law 72 table; zoned schools add how
-  // the zone gets priority
+  // kindergarten: the Local Law 72 table, with MySchools' priority groups under it once they're posted (December) for
+  // the same round; MySchools alone if the report is older; zoned schools add how the zone gets priority
   const zoned=!nzGet(d)?'<p class="adm-note">Zoned schools offer seats to families in the zone first (siblings first), then to others if seats are left. <a href="https://www.schools.nyc.gov/enrollment/enroll-grade-by-grade/kindergarten" target="_blank" rel="noopener">How kindergarten admissions work ↗</a></p>':'';
   const kg=((nzGet(d)||{}).pr||[]).find(p=>p[0]==='KG');  // a non-zoned school's total applicants
-  if(kp)parts.push(['adm-k','K','',null,null,msAdmHtml(d,'es',admTable(d,'es',kp,kg?kg[3]:null,'families'),'families')]);
+  // the same round in both: the report's exact counts, then who gets in first from MySchools' rounded groups
+  if(kp&&k&&ky==='fall 2026'.replace(/\D/g,''))parts.push(['adm-k','K',ky,k[0],k[1],admHtml(d,'es',true).replace('<details class="adm-about">',zoned+'<details class="adm-about">')+
+    msAdmHtml(d,'es','<div class="adm-p">Who gets in first <small>MySchools priority groups</small></div>'+admTable(d,'es',kp,null,'families',true),'families',true)]);
+  else if(kp)parts.push(['adm-k','K','',null,null,msAdmHtml(d,'es',admTable(d,'es',kp,kg?kg[3]:null,'families'),'families')]);
   else if(k)parts.push(['adm-k','K',ky,k[0],k[1],admHtml(d,'es',true).replace('<details class="adm-about">',zoned+'<details class="adm-about">')]);
   if(pk&&pk[0])parts.push(['adm-pk','Pre-K',py,pk[0],pk[1],early('pre-K',pk[0],pk[1],pk[4])]);
   if(pk&&pk[2])parts.push(['adm-3k','3-K',py,pk[2],pk[3],early('3-K',pk[2],pk[3],pk[5])]);
