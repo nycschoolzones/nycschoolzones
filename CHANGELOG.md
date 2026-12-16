@@ -6,6 +6,11 @@ What changed in each version of [nycschoolzones.com](https://nycschoolzones.com)
 - **Minor** (1.1.0): a new feature, like admissions data in the zone card
 - **Patch** (1.0.1): fixes and wording changes
 
+## Unreleased
+
+### Changed
+- Kindergarten data is updated from the latest MySchools directory for fall 2027. The Anderson School (citywide G&T) now gives priority to eligible children in Districts 4, 5, 7, 8, 9 and 12, and no longer lists District 3. Dos Puentes Elementary School (06M103) adds priority for children from low-income families, children in temporary housing and English Language Learners, and MySchools hasn't posted last year's results for its new priority groups. Three non-zoned schools changed their dual-language programs: P.S. 64 Robert Simon adds a French program, P.S. 134 Henrietta Szold adds a Spanish program, and P.S. 30 Wilton no longer lists its Spanish program. Academy of Cultural Excellence (30Q439) now gives priority to District 30 families.
+
 ## 1.86.0 (2026-12-15)
 
 ### Added
