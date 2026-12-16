@@ -6,7 +6,7 @@ What changed in each version of [nycschoolzones.com](https://nycschoolzones.com)
 - **Minor** (1.1.0): a new feature, like admissions data in the zone card
 - **Patch** (1.0.1): fixes and wording changes
 
-## Unreleased
+## 1.86.3 (2026-12-15)
 
 ### Changed
 - Kindergarten admissions on school cards and pages show the DOE's exact numbers again, now that MySchools has posted its priority groups: offers and applicants for all families, families in the school's district and families from other districts (P.S. 150 in Tribeca: 113 offers to 237 families, 48%). MySchools' priority groups follow under "Who gets in first", showing who gets offers first. They used to replace the exact numbers from December.
