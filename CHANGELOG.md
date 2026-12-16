@@ -6,13 +6,15 @@ What changed in each version of [nycschoolzones.com](https://nycschoolzones.com)
 - **Minor** (1.1.0): a new feature, like admissions data in the zone card
 - **Patch** (1.0.1): fixes and wording changes
 
+## Unreleased
+
+### Changed
+- Kindergarten admissions on school cards and pages show the DOE's exact numbers again, now that MySchools has posted its priority groups: offers and applicants for all families, families in the school's district and families from other districts (P.S. 150 in Tribeca: 113 offers to 237 families, 48%). MySchools' priority groups follow under "Who gets in first", showing who gets offers first. They used to replace the exact numbers from December.
+
 ## 1.86.2 (2026-12-15)
 
 ### Fixed
 - Kindergarten admissions tables now read correctly at the 32 schools with a Diversity in Admissions set-aside, like P.S. 150 in Tribeca. Each priority group shows whether all, some or none of its lunch-eligible families and other families got offers, where it used to show dashes or run sentences together. Schools without a zone also show their total applicants under "All families" (237 at P.S. 150). That total is now MySchools' exact number at every school without a zone, where it used to add up the rounded group counts.
-
-### Changed
-- Kindergarten admissions on school cards and pages show the DOE's exact numbers again, now that MySchools has posted its priority groups: offers and applicants for all families, families in the school's district and families from other districts (P.S. 150 in Tribeca: 113 offers to 237 families, 48%). MySchools' priority groups follow under "Who gets in first", showing who gets offers first. They used to replace the exact numbers from December.
 
 ## 1.86.1 (2026-12-15)
 
