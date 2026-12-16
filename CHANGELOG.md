@@ -6,7 +6,7 @@ What changed in each version of [nycschoolzones.com](https://nycschoolzones.com)
 - **Minor** (1.1.0): a new feature, like admissions data in the zone card
 - **Patch** (1.0.1): fixes and wording changes
 
-## Unreleased
+## 1.86.2 (2026-12-15)
 
 ### Fixed
 - Kindergarten admissions tables now read correctly at the 32 schools with a Diversity in Admissions set-aside, like P.S. 150 in Tribeca. Each priority group shows whether all, some or none of its lunch-eligible families and other families got offers, where it used to show dashes or run sentences together. Schools without a zone also show their total applicants under "All families" (237 at P.S. 150). That total is now MySchools' exact number at every school without a zone, where it used to add up the rounded group counts.
