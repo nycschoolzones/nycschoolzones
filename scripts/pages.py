@@ -566,14 +566,14 @@ def _table(rows):
             + "".join(rows) + "</tbody></table>")
 
 
-def adm_table(dbn, lv, steps, all_apps, who):
+def adm_table(dbn, lv, steps, all_apps, who, total=True):
     """One program's admissions: all students (or families), then each priority group in order, with lunch-eligible
-    splits as sub-rows."""
+    splits as sub-rows. total=False leaves out the "All" row, when the Local Law 72 table above already gives it."""
     tot = [_step_totals(s) for s in steps]
     sum_o = _sum_offers(tot) if any(t[0] != 0 for t in tot) else None  # groups nobody applied to don't count
     sum_a = all_apps if all_apps is not None else (None if any(_cnum(t[0]) is None for t in tot)
                                                    else _approx(sum(_cnum(t[0]) for t in tot)))
-    rows = [_adm_row(f"All {who}", sum_a, sum_o, "all")]
+    rows = [_adm_row(f"All {who}", sum_a, sum_o, "all")] if total else []
     if not (len(steps) == 1 and steps[0][0] == "N"):
         for i, (s, t) in enumerate(zip(steps, tot)):
             rows.append(_adm_row(f'<i class="gn">{i + 1}</i>{e(prio_name(dbn, lv, s[0], i))}', *t))
@@ -640,13 +640,15 @@ def has_lunch(steps):
     return any(len(s) > 1 and isinstance(s[1], list) and s[1][0] == "f" for s in steps or [])
 
 
-def about_html(who, lunch=False, lv="es"):
-    """"About this data" under the MySchools tables. The Local Law 72 numbers stay out: they're a year older.
+def about_html(who, lunch=False, lv="es", total=True):
+    """"About this data" under the MySchools tables. total=False: the table has no "All" row (kindergarten, under the
+    Local Law 72 table of the same round).
     Middle and high school offers often top seats (Park East, 04M495: ~150 offers for 76 seats), so those say why."""
     return ('<details class="about"><summary>About this data</summary><p>Each priority group gets offers before the next. '
             f'From MySchools, {settings.MYSCHOOLS_LABEL}: general education seats, and every '
             f'{"family" if who == "families" else "student"} who listed the program anywhere on their application. '
-            f'MySchools rounds group counts (“~” about, “&lt;10” fewer than 10), so the “All {who}” offers add up the groups.'
+            'MySchools rounds group counts (“~” about, “&lt;10” fewer than 10)'
+            + (f', so the “All {who}” offers add up the groups.' if total else ".")
             + ("" if lv == "es" else " Offers can top seats: the DOE offers more places than a program has, because some "
                "students who get an offer go elsewhere, like " + ("a specialized high school, " if lv == "hs" else "")
                + "a charter or a private school.") + '</p>'
@@ -938,7 +940,7 @@ def k_adm_html(ka, lv="es", dist=None, zoned=False):
         return f"<h2>{G} admissions, fall {e(y)}</h2><p>{r[0]:,} seats · {r[1]:,} applied</p>" + _table(rows) + src
     if lv != "hs" and len(r) > 4:  # high schools don't give district priority, so the split would mislead there
         rows += [row(f"District {dist}", r[6], r[7], r[4], r[5]), row("Other districts", r[10], r[11], r[8], r[9])]
-    note = {"es": "Most zoned schools offer a seat to every zoned family who applies on time.",
+    note = {"es": "Most zoned schools offer a seat to every zoned family who applies on time." if zoned else "",
             "ms": f"Most middle school programs fill seats with District {dist} students and residents first, then consider other districts.",
             "hs": "Counts cover every program at the school."}[lv]
     src = (f'<p class="src">Applicants listed the school and didn’t get a choice they ranked higher. {e(note + " " if note else "")}'
@@ -1209,7 +1211,12 @@ def page_html(d, dbn, streets, site_url, goat, nbi=None):
         # admissions: kindergarten, then pre-K and 3-K; or grade 6 or 9
         if lv == "es":
             ka, kp = d.get("KA", {}).get(dbn), d.get("KP", {}).get(dbn)
-            if kp:  # MySchools' groups once they're posted (December), as for grade 6 and 9
+            if kp and ka and max(ka) == settings.MYSCHOOLS_LABEL.split()[-1]:
+                # the same round in both: the report's exact counts, then who gets in first from MySchools' rounded groups
+                h = (k_adm_html(ka, "es", dist, zoned=not nz and bool(feats))
+                     + '<h3 class="adm-p">Who gets in first <small>MySchools priority groups</small></h3>'
+                     + adm_table(dbn, "es", kp, None, "families", total=False) + about_html("families", has_lunch(kp), total=False))
+            elif kp:  # MySchools' groups once they're posted (December), as for grade 6 and 9
                 kg = next((q for q in (nz[7] if nz else None) or [] if q[0] == "KG"), None)  # a non-zoned school's total
                 h = (f"<h2>Kindergarten admissions, {settings.MYSCHOOLS_LABEL}</h2>"
                      + adm_table(dbn, "es", kp, kg[3] if kg else None, "families")
