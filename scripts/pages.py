@@ -528,12 +528,25 @@ def _step_totals(s):
         return s[1], (s[2] if len(s) > 2 else None)
     parts = s[1:]
     a = [_cnum(p[1]) for p in parts]
-    o = [_off_num(p[1], p[2] if len(p) > 2 else None) for p in parts]
     A = None if None in a else sum(a)
     A = A if A is None or not any(_capx(p[1]) for p in parts) else _approx(A)
-    O = ("all" if all(len(p) > 2 and p[2] == "all" for p in parts) else 0 if all(len(p) > 2 and p[2] == 0 for p in parts)
-         else None if None in o else _approx(sum(o)))
-    return A, O
+    return A, _sum_offers([(p[1], p[2] if len(p) > 2 else None) for p in parts])
+
+
+def _sum_offers(T):
+    """Offers across [(applicants, offers)]: parts nobody applied to don't count; "all" or none when every part agrees,
+    "some" when a part gives no count (MySchools' "some applicants received offers"), else the rounded sum."""
+    T = [t for t in T if _cnum(t[0]) != 0]
+    if not T:
+        return 0
+    if any(t[1] is None for t in T):
+        return None
+    if all(t[1] == "all" for t in T):
+        return "all"
+    if all(t[1] == 0 for t in T):
+        return 0
+    o = [_off_num(*t) for t in T]
+    return "some" if None in o else _approx(sum(o))
 
 
 def _adm_row(lab, a, o, cls=""):
@@ -557,9 +570,7 @@ def adm_table(dbn, lv, steps, all_apps, who):
     """One program's admissions: all students (or families), then each priority group in order, with lunch-eligible
     splits as sub-rows."""
     tot = [_step_totals(s) for s in steps]
-    T = [t for t in tot if t[0] != 0]  # groups nobody applied to don't count toward the offers
-    sum_o = (None if not T or any(t[1] is None for t in T) else "all" if all(t[1] == "all" for t in T)
-             else 0 if all(t[1] == 0 for t in T) else _approx(sum(_off_num(*t) for t in T)))
+    sum_o = _sum_offers(tot) if any(t[0] != 0 for t in tot) else None  # groups nobody applied to don't count
     sum_a = all_apps if all_apps is not None else (None if any(_cnum(t[0]) is None for t in tot)
                                                    else _approx(sum(_cnum(t[0]) for t in tot)))
     rows = [_adm_row(f"All {who}", sum_a, sum_o, "all")]
@@ -639,8 +650,10 @@ def about_html(who, lunch=False, lv="es"):
             + ("" if lv == "es" else " Offers can top seats: the DOE offers more places than a program has, because some "
                "students who get an offer go elsewhere, like " + ("a specialized high school, " if lv == "hs" else "")
                + "a charter or a private school.") + '</p>'
-            + ("<p>Lunch-eligible: students who qualify for free or reduced-price lunch. Programs with a diversity "
-               "set-aside give them priority for a share of seats.</p>" if lunch else "")
+            + ("<p>Lunch-eligible: students who qualify for free or reduced-price lunch (at some schools, also those "
+               "in temporary housing or learning English). Programs with a diversity set-aside give them priority for a "
+               "share of seats. For some of these programs MySchools says only whether all, some or none got offers, "
+               "without counts (“—”).</p>" if lunch else "")
             + "</details>")
 
 
@@ -1197,7 +1210,9 @@ def page_html(d, dbn, streets, site_url, goat, nbi=None):
         if lv == "es":
             ka, kp = d.get("KA", {}).get(dbn), d.get("KP", {}).get(dbn)
             if kp:  # MySchools' groups once they're posted (December), as for grade 6 and 9
-                h = (f"<h2>Kindergarten admissions, {settings.MYSCHOOLS_LABEL}</h2>" + adm_table(dbn, "es", kp, None, "families")
+                kg = next((q for q in (nz[7] if nz else None) or [] if q[0] == "KG"), None)  # a non-zoned school's total
+                h = (f"<h2>Kindergarten admissions, {settings.MYSCHOOLS_LABEL}</h2>"
+                     + adm_table(dbn, "es", kp, kg[3] if kg else None, "families")
                      + about_html("families", has_lunch(kp)))
             else:
                 h = k_adm_html(ka, "es", dist, zoned=not nz and bool(feats))
