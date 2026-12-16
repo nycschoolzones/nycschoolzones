@@ -580,6 +580,23 @@ BORO_NAME = {"M": "Manhattan", "K": "Brooklyn", "Q": "Queens", "X": "Bronx", "R"
 # "about 70" -> "~70", "fewer than 10" -> "<10", "no" -> 0; offers also "all", "most" (almost all), 0 (none)
 COUNT = r"no|none|all|almost all|about \d+|fewer than \d+|less than \d+|\d+"
 OUTCOME = re.compile(rf"There were ({COUNT}) (.*?)applicants(.*?)(?: and ({COUNT}) received offers last year)?\.?$")
+# schools with a Diversity in Admissions set-aside often give only "all", "some" or "none" for each part of a group, with
+# no counts: "All applicants in this group who identified as eligible for Free or Reduced Price Lunch received offers last
+# year. Some additional applicants in this group received offers." (2027 kindergarten directory: 32 schools)
+OUTCOME_QUAL = re.compile(r"(All|Some|No) (additional )?applicants(?: in this group)?( who identified as .+?)? received offers(?: last year)?\.?$")
+
+
+def _who(pre, post):
+    """Whose part of a split group a sentence describes: "f" lunch-eligible (and those in temporary housing or learning
+    English, when the school adds them), "a" the rest, else the sentence's own words ("English Language Learners or were
+    in the child welfare system")."""
+    post = re.sub(r"\s*in this group\s*", " ", post or "").strip()
+    if "free or reduced" in post.lower():
+        return "f"
+    if pre == "additional":
+        return "a"
+    post = re.sub(r"^who identified as |\s*last year$", "", post)
+    return " ".join(x for x in (pre, post) if x)
 
 
 def _count(t):
@@ -789,7 +806,8 @@ def priority_steps(groups, dbn):
     """MySchools priority groups [[name, outcome sentence]] -> the steps the map and pages show, in order.
     A step is [group, applicants, offers]: group "S" siblings, "C" continuing students, "B" the school's borough,
     "D12" a district's students and residents, "Z" the zone, "N" every NYC resident, anything else as written;
-    applicants and offers as _count gives them. [group, 0] means no applicants, [group] no outcome given.
+    applicants and offers as _count gives them, or offers "some" (and applicants None) when MySchools gives no counts.
+    [group, 0] means no applicants, [group] no outcome given.
     When the outcome is split (lunch-eligible applicants first, then the rest; or by district), the step is
     [group, [who, applicants, offers], ...], who "f" (free or reduced-price lunch), "a" (the rest) or as written.
     An outcome we can't read is kept as written: [group, None, sentence]."""
@@ -809,14 +827,17 @@ def priority_steps(groups, dbn):
             out.append([g])
             continue
         parts = []
-        for sent in re.split(r"(?<=\.)\s*(?=There were)", desc.strip()):
-            o = OUTCOME.match(sent.strip())
-            if not o:
+        for sent in re.split(r"(?<=\.)\s*(?=There were |All |Some |No )", desc.strip()):
+            o, q = OUTCOME.match(sent.strip()), OUTCOME_QUAL.match(sent.strip())
+            if o:
+                parts.append([_who(o.group(2).strip(), o.group(3)), _count(o.group(1)),
+                              *([_count(o.group(4))] if o.group(4) else [])])
+            elif q:  # offers without counts: applicants unknown (None), offers "all", "some" or 0
+                parts.append([_who((q.group(2) or "").strip(), q.group(3)), None,
+                              {"All": "all", "Some": "some", "No": 0}[q.group(1)]])
+            else:
                 parts = None
                 break
-            pre, post = o.group(2).strip(), re.sub(r"\s*in this group\s*", " ", o.group(3)).strip()
-            who = "f" if "free or reduced" in post else "a" if pre == "additional" else " ".join(x for x in (pre, post) if x)
-            parts.append([who, _count(o.group(1)), *([_count(o.group(4))] if o.group(4) else [])])
         if parts is None:
             out.append([g, None, desc.strip()])
         elif len(parts) == 1 and not parts[0][0]:

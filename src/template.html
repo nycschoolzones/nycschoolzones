@@ -940,17 +940,21 @@ const cnum=v=>typeof v==='number'?v:typeof v!=='string'?null:v[0]==='~'?+v.slice
   approx=n=>n==null?null:n<10?'<10':'~'+Math.round(n/5)*5;
 // a group's applicants and offers, adding up its parts when MySchools splits them (lunch-eligible and others)
 function stepTotals(s){if(s.length<2||s[1]===null)return [null,null];if(!Array.isArray(s[1]))return [s[1],s.length>2?s[2]:null];
-  const P=s.slice(1),a=P.map(p=>cnum(p[1])),o=P.map(p=>offNum(p[1],p[2]));
+  const P=s.slice(1),a=P.map(p=>cnum(p[1]));
   const A=a.includes(null)?null:a.reduce((x,y)=>x+y,0),ex=P.every(p=>!capx(p[1]));
-  return [A==null?null:ex?A:approx(A),P.every(p=>p[2]==='all')?'all':P.every(p=>p[2]===0)?0:o.includes(null)?null:approx(o.reduce((x,y)=>x+y,0))]}
+  return [A==null?null:ex?A:approx(A),sumOffers(P.map(p=>[p[1],p.length>2?p[2]:null]))]}
+// offers across [applicants, offers] parts: parts nobody applied to don't count; "all" or none when every part agrees,
+// "some" when a part gives no count (MySchools' "some applicants received offers"), else the rounded sum
+function sumOffers(T){T=T.filter(t=>cnum(t[0])!==0);if(!T.length)return 0;if(T.some(t=>t[1]==null))return null;
+  if(T.every(t=>t[1]==='all'))return 'all';if(T.every(t=>t[1]===0))return 0;
+  const o=T.map(t=>offNum(t[0],t[1]));return o.includes(null)?'some':approx(o.reduce((x,y)=>x+y,0))}
 function admRow(lab,a,o,cls){const t=v=>v==null?'—':typeof v==='number'?v.toLocaleString():v,
     off=a===0?'':o==null?'—':o==='all'?'all':o==='most'?'almost all':o===0?'none':t(o),
     an=cnum(a),on=offNum(a,o),pc=a===0||o==null||o===0||o==='most'?'':o==='all'?'all':an==null||on==null||(typeof a==='string'&&a[0]==='<')?'':on>=an?'all':(capx(a)||capx(o)?'~':'')+Math.round(100*on/an)+'%';
   return '<tr'+(cls?' class="'+cls+'"':'')+'><th>'+lab+'</th><td>'+off+'</td><td>'+(a===0?'0':t(a))+'</td><td>'+pc+'</td></tr>'}
 // one program's table: all students, then the groups in order (lunch-eligible splits as sub-rows)
 function admTable(d,lv,steps,all,who){const n=steps.length,only=n===1&&steps[0][0]==='N';
-  const tot=steps.map(stepTotals),T=tot.filter(t=>t[0]!==0),
-    sumO=!T.length||T.some(t=>t[1]==null)?null:T.every(t=>t[1]==='all')?'all':T.every(t=>t[1]===0)?0:approx(T.reduce((x,t)=>x+offNum(t[0],t[1]),0)),
+  const tot=steps.map(stepTotals),sumO=tot.some(t=>t[0]!==0)?sumOffers(tot):null,
     sumA=all!=null?all:tot.some(t=>cnum(t[0])==null)?null:approx(tot.reduce((x,t)=>x+cnum(t[0]),0));
   let rows=admRow('All '+who,sumA,sumO,'all');
   if(!only)steps.forEach((s,i)=>{const t=tot[i];rows+=admRow('<i class="gn">'+(i+1)+'</i>'+esc(prioName(d,lv,s[0],i)),t[0],t[1]);
@@ -1014,7 +1018,7 @@ function msAdmHtml(d,lv,body,who){const lunch=lv==='es'?hasLunch(KP[d]):msProgs(
   return '<div class="adm">'+body+'<details class="adm-about"><summary>About this data</summary><p>Each priority group gets offers before the next. '+
   'From MySchools, __MYSCHOOLS__: general education seats, and every '+(who==='families'?'family':'student')+' who listed the program anywhere on their application. MySchools rounds group counts (“~” about, “&lt;10” fewer than 10), so the “All '+who+'” offers add up the groups.'+
   (lv==='es'?'':' Offers can top seats: the DOE offers more places than a program has, because some students who get an offer go elsewhere, like '+(lv==='hs'?'a specialized high school, ':'')+'a charter or a private school.')+'</p>'+
-  (lunch?'<p>Lunch-eligible: students who qualify for free or reduced-price lunch. Programs with a diversity set-aside give them priority for a share of seats.</p>':'')+
+  (lunch?'<p>Lunch-eligible: students who qualify for free or reduced-price lunch (at some schools, also those in temporary housing or learning English). Programs with a diversity set-aside give them priority for a share of seats. For some of these programs MySchools says only whether all, some or none got offers, without counts (“—”).</p>':'')+
   '</details></div>'}
 function zoneProg(dbns,m){if(!dbns.some(d=>X[d]&&!(m==='dl'&&CHX[d]&&!dualLang(d))))return null;return dbns.some(d=>m==='gt'?hasGT(d):dualLang(d))}
 function schoolRating(d,m){const r=R[d];if(!r)return null;if(m==='comp'){const v=[r[2],r[3],r[4]].filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}return r[RK[m]]??null}
@@ -1612,7 +1616,8 @@ function esAdmHtml(d){const pk=PK[d],ka=KA[d],ky=ka&&Object.keys(ka).sort().pop(
   // kindergarten: MySchools' groups once they're posted (December), else the Local Law 72 table; zoned schools add how
   // the zone gets priority
   const zoned=!nzGet(d)?'<p class="adm-note">Zoned schools offer seats to families in the zone first (siblings first), then to others if seats are left. <a href="https://www.schools.nyc.gov/enrollment/enroll-grade-by-grade/kindergarten" target="_blank" rel="noopener">How kindergarten admissions work ↗</a></p>':'';
-  if(kp)parts.push(['adm-k','K','',null,null,msAdmHtml(d,'es',admTable(d,'es',kp,null,'families'),'families')]);
+  const kg=((nzGet(d)||{}).pr||[]).find(p=>p[0]==='KG');  // a non-zoned school's total applicants
+  if(kp)parts.push(['adm-k','K','',null,null,msAdmHtml(d,'es',admTable(d,'es',kp,kg?kg[3]:null,'families'),'families')]);
   else if(k)parts.push(['adm-k','K',ky,k[0],k[1],admHtml(d,'es',true).replace('<details class="adm-about">',zoned+'<details class="adm-about">')]);
   if(pk&&pk[0])parts.push(['adm-pk','Pre-K',py,pk[0],pk[1],early('pre-K',pk[0],pk[1],pk[4])]);
   if(pk&&pk[2])parts.push(['adm-3k','3-K',py,pk[2],pk[3],early('3-K',pk[2],pk[3],pk[5])]);
